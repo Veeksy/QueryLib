@@ -1,0 +1,5 @@
+{
+  "Command": "GetMenu",
+  "Success": false,
+  "ErrorMessage": "Some error"
+}

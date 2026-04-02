@@ -1,0 +1,5 @@
+{
+  "Command": "SendOrder",
+  "Success": false,
+  "ErrorMessage": "Some error"
+}
