@@ -9,17 +9,17 @@ using QueryLib.UseCases;
 
 namespace QueryLib;
 
-public static class DIConfig
+public static class DIConfig 
 {
-    public static void AddQueryLib(this IServiceCollection services, IConfiguration configuration)
+    public static void AddQueryLib(this IServiceCollection services, IConfiguration configuration) 
     {
         services.Configure<OptionConfiguration>(configuration.GetSection(nameof(OptionConfiguration)));
 
         var option = configuration.GetSection(nameof(OptionConfiguration)).Get<OptionConfiguration>();
 
-        services.AddHttpClient<IHttpClientHandler, Client.http.HttpClientHandler>(client =>
+        services.AddHttpClient<IMyHttpClientHandler, MyHttpClientHandler>(client =>
         {
-            client.BaseAddress = new Uri(option?.URL ?? "default");
+            client.BaseAddress = new Uri(option.URL);
             client.DefaultRequestHeaders.Add("Accept", "application/json");
             client.Timeout = TimeSpan.FromSeconds(30);
         })
@@ -29,8 +29,7 @@ public static class DIConfig
 
         services.AddGrpcClient<Sms.Test.SmsTestService.SmsTestServiceClient>(options =>
         {
-            var grpcUrl = option?.GrpcURL;
-            options.Address = new Uri(grpcUrl ?? "default");
+            options.Address = new Uri(option.GrpcURL);
         });
         services.AddScoped<IgRPCClientHandler, gRPCClientHandler>();
 

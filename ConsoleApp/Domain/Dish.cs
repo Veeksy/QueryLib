@@ -1,4 +1,4 @@
-﻿namespace QueryLib.Models;
+﻿namespace ConsoleApp.Domain;
 
 public sealed record Dish
 {

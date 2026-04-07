@@ -7,23 +7,21 @@ using Microsoft.Extensions.Options;
 
 namespace QueryLib.Client.http;
 
-public class HttpClientHandler : IHttpClientHandler
+public class MyHttpClientHandler : IMyHttpClientHandler 
 {
-    private readonly IHttpClientFactory _httpClientFactory;
+    private readonly HttpClient _httpClient;
     private readonly OptionConfiguration _options;
 
-    public HttpClientHandler(IHttpClientFactory httpClientFactory, IOptions<OptionConfiguration> options)
+    public MyHttpClientHandler(HttpClient httpClient, IOptions<OptionConfiguration> options)
     {
-        _httpClientFactory = httpClientFactory;
+        _httpClient = httpClient;
         _options = options.Value;
     }
 
-    public async Task<CommandQueryResponse> SendCommandAsync(CommandQuery commandQuery, CancellationToken token)
+    public async Task<CommandQueryResponse<T>> SendCommandAsync<T>(CommandQuery commandQuery, CancellationToken token) where T : class
     {
         try
         {
-            var client = _httpClientFactory.CreateClient();
-
             var json = JsonSerializer.Serialize(commandQuery);
 
             var request = new HttpRequestMessage(HttpMethod.Post, _options.URL)
@@ -41,12 +39,12 @@ public class HttpClientHandler : IHttpClientHandler
             }
             else
             {
-                var response = await client.SendAsync(request, token);
+                var response = await _httpClient.SendAsync(request, token);
 
                 jsonResponse = await response.Content.ReadAsStringAsync();
             }
 
-            var menuData = JsonSerializer.Deserialize<CommandQueryResponse>(jsonResponse);
+            var menuData = JsonSerializer.Deserialize<CommandQueryResponse<T>>(jsonResponse);
 
             return menuData!;
         }

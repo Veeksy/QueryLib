@@ -1,6 +1,5 @@
 ﻿using QueryLib.Query;
 using QueryLib.Response;
-using QueryLib.Models;
 using QueryLib.Client.http;
 using QueryLib.Client.gRPC;
 
@@ -8,33 +7,19 @@ namespace QueryLib.UseCases;
 
 public class CommandQuerySend : ICommandQuerySend
 {
-    private readonly IHttpClientHandler _clientHandler;
+    private readonly IMyHttpClientHandler _clientHandler;
 
     private readonly IgRPCClientHandler _rPCClientHandler;
 
-    public CommandQuerySend(IHttpClientHandler clientHandler, IgRPCClientHandler rPCClientHandler)
+    public CommandQuerySend(IMyHttpClientHandler clientHandler, IgRPCClientHandler rPCClientHandler)
     {
         _clientHandler = clientHandler;
         _rPCClientHandler = rPCClientHandler;
     }
 
-    public async Task<CommandQueryResponse> GetMenuHttpAsync(CommandQuery? command, CancellationToken token)
+    public async Task<CommandQueryResponse<T>> GetMenuHttpAsync<T>(CommandQuery command, CancellationToken token) where T : class
     {
-        if (command is null)
-        {
-            var parameters = new Dictionary<string, object>()
-            {
-                {"WithPrice", true }
-            };
-
-            command = new CommandQuery()
-            {
-                Command = "GetMenu",
-                CommandParameters = parameters
-            };
-        }
-
-        var response = await _clientHandler.SendCommandAsync(command, token);
+        var response = await _clientHandler.SendCommandAsync<T>(command, token);
 
         return response;
     }
@@ -46,30 +31,9 @@ public class CommandQuerySend : ICommandQuerySend
         return await _rPCClientHandler.GetMenuGrpcAsync(request.Value, token);
     }
 
-    public async Task<CommandQueryResponse> SendOrderHttpAsync(CommandQuery command, CancellationToken token)
+    public async Task<CommandQueryResponse<T>> SendOrderHttpAsync<T>(CommandQuery command, CancellationToken token) where T : class
     {
-        if (command is null)
-        {
-            var menuItems = new List<Order>()
-            {
-                new () { Id = "5979224", Quantity = 1 },
-                new () { Id = "9084246", Quantity = 0.408f },
-            };
-
-            var parameters = new Dictionary<string, object>()
-            {
-                {"OrderId", "62137983-1117-4D10-87C1-EF40A4348250" },
-                {"MenuItems", menuItems }
-            };
-
-            command = new CommandQuery()
-            {
-                Command = "SendOrder",
-                CommandParameters = parameters
-            };
-        }
-        
-        var response = await _clientHandler.SendCommandAsync(command, token);
+        var response = await _clientHandler.SendCommandAsync<T>(command, token);
 
         return response;
     }

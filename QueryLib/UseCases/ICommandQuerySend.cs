@@ -4,11 +4,11 @@ using Sms.Test;
 
 namespace QueryLib.UseCases;
 
-public interface ICommandQuerySend
+public interface ICommandQuerySend 
 {
     // http
-    public Task<CommandQueryResponse> GetMenuHttpAsync(CommandQuery command, CancellationToken token);
-    public Task<CommandQueryResponse> SendOrderHttpAsync(CommandQuery command, CancellationToken token);
+    public Task<CommandQueryResponse<T>> GetMenuHttpAsync<T>(CommandQuery command, CancellationToken token) where T : class;
+    public Task<CommandQueryResponse<T>> SendOrderHttpAsync<T>(CommandQuery command, CancellationToken token) where T : class;
     
     // gRPC
     public Task<GetMenuResponse> GetMenuGrpcAsync(bool refreshCache, CancellationToken token);
